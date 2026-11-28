@@ -5,11 +5,7 @@ plugins {
 
 android {
     namespace = "com.example.lumenai"
-    compileSdk {
-        version = release(37) {
-            minorApiLevel = 1
-        }
-    }
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "com.example.lumenai"
