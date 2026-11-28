@@ -221,7 +221,8 @@ class ProviderClient(private val contentResolver: ContentResolver) {
     private fun parseOpenAiDelta(data: String): String? = runCatching {
         val root = JSONObject(data)
         root.optJSONObject("error")?.let { error -> throw IOException(error.optString("message", "OpenAI 兼容接口返回错误。")) }
-        root.optJSONArray("choices")?.optJSONObject(0)?.optJSONObject("delta")?.optString("content")
+        root.optJSONArray("choices")?.optJSONObject(0)?.optJSONObject("delta")
+            ?.opt("content") as? String
     }.getOrElse { exception -> if (exception is IOException) throw exception else null }
 
     private fun parseGeminiDelta(data: String): String? = runCatching {
@@ -230,7 +231,9 @@ class ProviderClient(private val contentResolver: ContentResolver) {
         val parts = root.optJSONArray("candidates")
             ?.optJSONObject(0)?.optJSONObject("content")?.optJSONArray("parts") ?: return@runCatching null
         buildString {
-            for (i in 0 until parts.length()) append(parts.optJSONObject(i)?.optString("text").orEmpty())
+            for (i in 0 until parts.length()) {
+                append(parts.optJSONObject(i)?.opt("text") as? String ?: "")
+            }
         }
     }.getOrElse { exception -> if (exception is IOException) throw exception else null }
 
@@ -242,7 +245,7 @@ class ProviderClient(private val contentResolver: ContentResolver) {
         }
         val delta = root.optJSONObject("delta")
         if (eventName == "content_block_delta" || root.optString("type") == "content_block_delta") {
-            if (delta?.optString("type") == "text_delta") delta.optString("text") else null
+            if (delta?.optString("type") == "text_delta") delta.opt("text") as? String else null
         } else null
     }.getOrElse { exception ->
         if (exception is IOException) throw exception else null
