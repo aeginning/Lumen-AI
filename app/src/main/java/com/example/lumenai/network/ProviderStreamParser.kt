@@ -1,6 +1,7 @@
 package com.example.lumenai.network
 
 import org.json.JSONObject
+import java.io.IOException
 
 /**
  * Extracts text-only deltas from provider SSE payloads.
@@ -10,14 +11,14 @@ internal object ProviderStreamParser {
     fun openAiDelta(data: String): String? = runCatching {
         val root = JSONObject(data)
         root.optJSONObject("error")?.let { error ->
-            throw IllegalStateException(error.optString("message", "OpenAI 兼容接口返回错误。"))
+            throw IOException(error.optString("message", "OpenAI 兼容接口返回错误。"))
         }
         root.optJSONArray("choices")
             ?.optJSONObject(0)
             ?.optJSONObject("delta")
             ?.opt("content") as? String
     }.getOrElse { error ->
-        if (error is IllegalStateException) throw error
+        if (error is IOException) throw error
         null
     }
 
