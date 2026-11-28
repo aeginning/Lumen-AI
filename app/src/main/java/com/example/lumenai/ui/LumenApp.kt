@@ -259,19 +259,19 @@ fun LumenApp(viewModel: MainViewModel = viewModel()) {
                     .padding(innerPadding)
                     .imePadding()
             ) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .horizontalScroll(rememberScrollState())
-                        .padding(horizontal = 18.dp, vertical = 4.dp),
-                    horizontalArrangement = Arrangement.spacedBy(2.dp),
-                    verticalAlignment = Alignment.CenterVertically
+                Column(
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 4.dp),
+                    verticalArrangement = Arrangement.spacedBy(2.dp)
                 ) {
-                    Box {
+                    Box(Modifier.fillMaxWidth()) {
                         AssistChip(
                             onClick = { providerMenuExpanded = true },
                             label = {
-                                Text(state.selectedProvider?.let { "${it.name} · ${it.model}" } ?: "尚未配置模型")
+                                Text(
+                                    state.selectedProvider?.let { "${it.name} · ${it.model}" } ?: "尚未配置模型",
+                                    maxLines = 1,
+                                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
+                                )
                             },
                             leadingIcon = {
                                 Icon(Icons.Default.AutoAwesome, contentDescription = null, modifier = Modifier.size(16.dp))
@@ -306,23 +306,29 @@ fun LumenApp(viewModel: MainViewModel = viewModel()) {
                             }
                         }
                     }
-                    Box {
-                        TextButton(onClick = { skillMenuExpanded = true }) { Text("技能") }
-                        DropdownMenu(expanded = skillMenuExpanded, onDismissRequest = { skillMenuExpanded = false }) {
-                            listOf(
-                                "编程助手" to "你是一名资深软件工程师。请先分析需求和约束，再给出可运行、可维护且安全的实现；指出测试方法和边界条件。\n\n",
-                                "翻译助手" to "请准确翻译以下内容，保留原文语气、格式和专有名词；如有歧义，简要说明。\n\n",
-                                "写作助手" to "请作为专业编辑，优化下面内容的结构、逻辑、表达和可读性，不改变核心事实。\n\n",
-                                "学习导师" to "请作为耐心的学习导师，分步骤解释概念，给出例子，并指出常见误区。\n\n",
-                                "总结助手" to "请提炼下面内容的核心结论、关键依据、待办事项和不确定信息。\n\n"
-                            ).forEach { (label, instruction) ->
-                                DropdownMenuItem(text = { Text(label) }, onClick = { draft = instruction + draft; skillMenuExpanded = false })
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Box {
+                            TextButton(onClick = { skillMenuExpanded = true }) { Text("技能") }
+                            DropdownMenu(expanded = skillMenuExpanded, onDismissRequest = { skillMenuExpanded = false }) {
+                                listOf(
+                                    "编程助手" to "你是一名资深软件工程师。请先分析需求和约束，再给出可运行、可维护且安全的实现；指出测试方法和边界条件。\\n\\n",
+                                    "翻译助手" to "请准确翻译以下内容，保留原文语气、格式和专有名词；如有歧义，简要说明。\\n\\n",
+                                    "写作助手" to "请作为专业编辑，优化下面内容的结构、逻辑、表达和可读性，不改变核心事实。\\n\\n",
+                                    "学习导师" to "请作为耐心的学习导师，分步骤解释概念，给出例子，并指出常见误区。\\n\\n",
+                                    "总结助手" to "请提炼下面内容的核心结论、关键依据、待办事项和不确定信息。\\n\\n"
+                                ).forEach { (label, instruction) ->
+                                    DropdownMenuItem(text = { Text(label) }, onClick = { draft = instruction + draft; skillMenuExpanded = false })
+                                }
                             }
                         }
+                        TextButton(onClick = { showAgent = true }) { Text("Agent") }
+                        TextButton(onClick = { showMcp = true }) { Text("MCP") }
+                        TextButton(onClick = { showSettings = true }) { Text("服务") }
                     }
-                    TextButton(onClick = { showAgent = true }) { Text("Agent") }
-                    TextButton(onClick = { showMcp = true }) { Text("MCP") }
-                    TextButton(onClick = { showSettings = true }) { Text("服务") }
                 }
 
                 val messages = state.activeChat?.messages.orEmpty()
