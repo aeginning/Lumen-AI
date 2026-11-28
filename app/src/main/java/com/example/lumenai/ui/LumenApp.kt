@@ -262,7 +262,9 @@ fun LumenApp(viewModel: MainViewModel = viewModel()) {
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
+                        .horizontalScroll(rememberScrollState())
                         .padding(horizontal = 18.dp, vertical = 4.dp),
+                    horizontalArrangement = Arrangement.spacedBy(2.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Box {
@@ -304,7 +306,6 @@ fun LumenApp(viewModel: MainViewModel = viewModel()) {
                             }
                         }
                     }
-                    Spacer(Modifier.weight(1f))
                     Box {
                         TextButton(onClick = { skillMenuExpanded = true }) { Text("技能") }
                         DropdownMenu(expanded = skillMenuExpanded, onDismissRequest = { skillMenuExpanded = false }) {
@@ -328,7 +329,8 @@ fun LumenApp(viewModel: MainViewModel = viewModel()) {
                 if (messages.isEmpty()) {
                     EmptyWelcome(
                         hasProvider = state.providers.isNotEmpty(),
-                        onSuggestion = { draft = it }
+                        onSuggestion = { draft = it },
+                        modifier = Modifier.weight(1f)
                     )
                 } else {
                     MessageList(messages = messages, modifier = Modifier.weight(1f))
@@ -430,10 +432,14 @@ fun LumenApp(viewModel: MainViewModel = viewModel()) {
 }
 
 @Composable
-private fun EmptyWelcome(hasProvider: Boolean, onSuggestion: (String) -> Unit) {
+private fun EmptyWelcome(
+    hasProvider: Boolean,
+    onSuggestion: (String) -> Unit,
+    modifier: Modifier = Modifier
+) {
     Column(
-        modifier = Modifier
-            .fillMaxSize()
+        modifier = modifier
+            .fillMaxWidth()
             .verticalScroll(rememberScrollState())
             .padding(horizontal = 24.dp, vertical = 26.dp),
         verticalArrangement = Arrangement.Center
