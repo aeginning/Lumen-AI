@@ -218,38 +218,12 @@ class ProviderClient(private val contentResolver: ContentResolver) {
         return ImagePayload(mime, Base64.encodeToString(bytes, Base64.NO_WRAP))
     }
 
-    private fun parseOpenAiDelta(data: String): String? = runCatching {
-        val root = JSONObject(data)
-        root.optJSONObject("error")?.let { error -> throw IOException(error.optString("message", "OpenAI 兼容接口返回错误。")) }
-        root.optJSONArray("choices")?.optJSONObject(0)?.optJSONObject("delta")
-            ?.opt("content") as? String
-    }.getOrElse { exception -> if (exception is IOException) throw exception else null }
+    private fun parseOpenAiDelta(data: String): String? = ProviderStreamParser.openAiDelta(data)
 
-    private fun parseGeminiDelta(data: String): String? = runCatching {
-        val root = JSONObject(data)
-        root.optJSONObject("error")?.let { error -> throw IOException(error.optString("message", "Gemini 接口返回错误。")) }
-        val parts = root.optJSONArray("candidates")
-            ?.optJSONObject(0)?.optJSONObject("content")?.optJSONArray("parts") ?: return@runCatching null
-        buildString {
-            for (i in 0 until parts.length()) {
-                append(parts.optJSONObject(i)?.opt("text") as? String ?: "")
-            }
-        }
-    }.getOrElse { exception -> if (exception is IOException) throw exception else null }
+    private fun parseGeminiDelta(data: String): String? = ProviderStreamParser.geminiDelta(data)
 
-    private fun parseAnthropicDelta(data: String, eventName: String): String? = runCatching {
-        val root = JSONObject(data)
-        if (eventName == "error" || root.optString("type") == "error") {
-            val error = root.optJSONObject("error")
-            throw IOException(error?.optString("message") ?: "Claude 流式响应发生错误。")
-        }
-        val delta = root.optJSONObject("delta")
-        if (eventName == "content_block_delta" || root.optString("type") == "content_block_delta") {
-            if (delta?.optString("type") == "text_delta") delta.opt("text") as? String else null
-        } else null
-    }.getOrElse { exception ->
-        if (exception is IOException) throw exception else null
-    }
+    private fun parseAnthropicDelta(data: String, eventName: String): String? =
+        ProviderStreamParser.anthropicDelta(data, eventName)
 
     private data class ImagePayload(val mimeType: String, val base64: String)
 
